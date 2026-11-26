@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#000000">
+<title> SYSTEM ACCESS </title>
+<style>
+:root{--green:#00ff41;--red:#ff3030;--bg:#000;--mono:"Courier New",monospace}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:#000;color:var(--green);font-family:var(--mono);display:grid;place-items:center;overflow-x:hidden;padding:24px 14px}
+#matrix{position:fixed;inset:0;width:100%;height:100%;z-index:0;opacity:.22;pointer-events:none}
+.gear{position:fixed;z-index:3;top:16px;right:16px;width:43px;height:43px;border:1px solid var(--green);border-radius:10px;background:#020702;color:var(--green);font-size:23px;cursor:pointer;box-shadow:0 0 12px #00ff4140}
+.wrap{position:relative;z-index:1;width:min(100%,510px);padding:30px 25px;border:1px solid var(--green);border-radius:14px;background:rgba(0,0,0,.94);box-shadow:0 0 12px #00ff4166,0 0 35px #00ff4126,inset 0 0 18px #00ff4110;text-align:center}
+.heading{font-size:clamp(20px,5vw,27px);font-weight:bold;letter-spacing:1px;min-height:38px;text-shadow:0 0 12px var(--green);direction:ltr}
+.cursor{display:inline-block;width:9px;height:1.1em;background:var(--green);vertical-align:middle;margin-left:5px;animation:blink .75s steps(2) infinite}
+@keyframes blink{50%{opacity:0}}
+.sub{font-family:Arial,sans-serif;font-size:18px;margin:27px 0 18px;color:#d6ffd9}
+input{width:100%;padding:15px 14px;border:1px solid #00ff4180;border-radius:7px;background:#020902;color:var(--green);font:16px var(--mono);outline:none;text-align:center;direction:ltr;box-shadow:inset 0 0 10px #00ff4115}
+input:focus{border-color:var(--green);box-shadow:0 0 13px #00ff4160}
+.password-wrap{position:relative;width:100%}
+.password-wrap input{padding-left:52px}
+.reveal{position:absolute;left:9px;top:50%;transform:translateY(-50%);width:36px;height:36px;border:1px solid #00ff4166;border-radius:6px;background:#031006;color:var(--green);display:grid;place-items:center;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none}
+.reveal:active{box-shadow:0 0 12px #00ff4180}
+.reveal svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+button.action{width:100%;margin-top:18px;padding:15px;border:1px solid var(--green);border-radius:7px;background:var(--green);color:#001b06;font:bold 18px var(--mono);cursor:pointer;box-shadow:0 0 16px #00ff4180;transition:.2s}
+button.action:hover{background:#8dffa5;transform:translateY(-2px);box-shadow:0 0 25px #00ff41}
+.note{font:12px Arial,sans-serif;color:#6b9d73;margin-top:20px}
+.message{margin-top:22px;font-family:Arial,sans-serif;line-height:1.8}
+.success{color:var(--green);font-weight:bold;font-size:22px;text-shadow:0 0 12px #00ff41}
+.error{color:var(--red);font-weight:bold;font-size:22px;text-shadow:0 0 12px #ff3030}
+.shake{animation:shake .35s}
+@keyframes shake{0%,100%{transform:translateX(0)}20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+.progress{height:9px;background:#123018;border:1px solid #246d31;border-radius:20px;overflow:hidden;margin-top:15px}
+.bar{height:100%;width:0;background:var(--green);box-shadow:0 0 12px var(--green);animation:load 3.5s ease-in-out forwards}
+@keyframes load{to{width:100%}}
+.overlay{position:fixed;inset:0;z-index:5;background:#000c;display:none;place-items:center;padding:18px}
+.overlay.show{display:grid}
+.modal{width:min(100%,390px);background:#020702;border:1px solid var(--green);border-radius:12px;padding:23px;box-shadow:0 0 25px #00ff4166;text-align:center}
+.modal h2{font-size:18px;margin:0 0 18px}
+.modal p{font:14px Arial,sans-serif;color:#c9e9ce;line-height:1.6}
+.modal .action{font-size:15px;padding:12px}
+.close{margin-top:13px;background:transparent;color:#9acda2;border:0;font:14px var(--mono);cursor:pointer}
+.smallmsg{min-height:22px;font:13px Arial,sans-serif;margin-top:12px;color:var(--green)}
+
+.roster-title{font-size:19px;margin:22px 0 8px;text-shadow:0 0 10px var(--green)}
+.roster-info{font:13px Arial,sans-serif;color:#a5d9ad;margin:0 0 16px}
+.user-list{display:grid;gap:10px;text-align:right;max-height:48vh;overflow:auto;padding:3px}
+.user-row{display:flex;align-items:center;gap:12px;padding:11px 13px;border:1px solid #00ff4180;border-radius:7px;background:#031006;box-shadow:inset 0 0 10px #00ff4110}
+.user-number{flex:0 0 34px;height:34px;display:grid;place-items:center;border:1px solid var(--green);border-radius:6px;color:var(--green);font-weight:bold;direction:ltr;text-shadow:0 0 8px var(--green)}
+.user-name{min-width:0;overflow-wrap:anywhere;color:#d6ffd9;font:16px Arial,sans-serif}
+.empty-list{padding:18px;border:1px dashed #247a35;border-radius:7px;color:#8abf92;font:14px Arial,sans-serif}
+
+.hidden{display:none!important}
+@media(max-width:420px){.wrap{padding:25px 18px}.sub{font-size:16px}}
+</style>
+</head>
+<body>
+<canvas id="matrix"></canvas>
+<button class="gear" id="gear" aria-label="إعدادات المسؤول" title="Admin">⚙</button>
+<main class="wrap" id="mainBox">
+  <div class="heading"><span id="typed"></span><span class="cursor"></span></div>
+  <section id="loginView">
+    <div class="sub">ادخل بياناتك للمتابعة</div>
+    <input id="username" type="text" placeholder="اليوزر نيم" autocomplete="username" aria-label="اليوزر نيم" style="display:block;width:100%;margin:0 0 12px">
+    <div class="password-wrap">
+      <input id="sitePassword" type="password" placeholder="Password" autocomplete="off">
+      <button class="reveal" id="holdReveal" type="button" aria-label="اضغط باستمرار لإظهار كلمة المرور" title="اضغط باستمرار لإظهار كلمة المرور">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>
+      </button>
+    </div>
+    <button class="action" id="requestBtn">طلب عملات</button>
+    <div id="result" class="message" aria-live="polite"></div>
+  </section>
+  <section id="successView" class="hidden">
+    <div class="message">
+      <div class="success">[ تم فك التشفير - ACCESS GRANTED ]</div>
+      <div>تم إرسال الطلب إلى ملك العملات بنجاح</div>
+      <div class="progress"><div class="bar"></div></div>
+    </div>
+  </section>
+  <section id="rosterView" class="hidden">
+    <div class="success">[ ACCESS GRANTED ]</div>
+    <div class="roster-title">قائمة المستخدمين المسجلين</div>
+    <p class="roster-info">كل مستخدم يظهر في مستطيل وبجواره رقم ترتيبه</p>
+    <div id="userList" class="user-list"><div class="empty-list">جارٍ تحميل القائمة...</div></div>
+  </section>
+  <div class="note">SECURE TERMINAL // SESSION INITIALIZED</div>
+</main>
+
+<div class="overlay" id="adminOverlay">
+ <div class="modal">
+  <div id="adminLogin">
+   <h2>ADMIN AUTHENTICATION</h2>
+   <p>أدخل كلمة مرور المسؤول</p>
+   <input id="adminPassword" type="password" placeholder="Admin password" autocomplete="off">
+   <button class="action" id="adminEnter">دخول المسؤول</button>
+   <div class="smallmsg" id="adminError"></div>
+  </div>
+  <div id="adminPanel" class="hidden">
+   <h2>CONTROL PANEL</h2>
+   <p>تعيين كلمة المرور الجديدة لدخول الموقع</p>
+   <input id="newPassword" type="password" placeholder="New site password" autocomplete="new-password">
+   <button class="action" id="savePassword">تحديث وحفظ</button>
+   <div class="smallmsg" id="saveMessage"></div>
+  </div>
+  <button class="close" id="closeModal">إغلاق ×</button>
+ </div>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script>
+(() => {
+ const DEFAULT_SITE_PASSWORD = 'kiven123';
+ const ADMIN_PASSWORD = '2012';
+ const STORAGE_KEY = 'system_access_site_password';
+ // ضع إعدادات مشروع Firebase نفسه هنا في الموقعين.
+ const firebaseConfig = {
+   apiKey: "AIzaSyBb6Rm9j0LngXPiLm3gqEU_GbnVMDr3Tv0",
+   authDomain: "raaya-e0720.firebaseapp.com",
+   databaseURL: "https://raaya-e0720-default-rtdb.firebaseio.com",
+   projectId: "raaya-e0720",
+   storageBucket: "raaya-e0720.firebasestorage.app",
+   messagingSenderId: "78405318808",
+   appId: "1:78405318808:web:3c1062fb0a1a8d96da78ed",
+   measurementId: "G-3YEE5FLW2K"
+ };
+ let firebaseReady = (typeof firebase !== 'undefined' && !!firebase.database && !!firebase.auth);
+ if (firebaseReady) {
+   try {
+     if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+   } catch (initError) {
+     console.error('Firebase initialization failed:', initError);
+     firebaseReady = false;
+   }
+ }
+ const $ = id => document.getElementById(id);
+ const box = $('mainBox');
+ $('typed').textContent = '';
+ const title = '> SYSTEM ACCESS...';
+ let ti = 0;
+ const typeTitle = () => { if(ti < title.length){ $('typed').textContent += title[ti++]; setTimeout(typeTitle,85); } };
+ typeTitle();
+
+ function currentPassword(){ return localStorage.getItem(STORAGE_KEY) || DEFAULT_SITE_PASSWORD; }
+ function renderUserList(records){
+   if (!Array.isArray(records)) {
+     records = JSON.parse(localStorage.getItem('system_access_users') || '[]');
+   }
+   const list = $('userList');
+   list.innerHTML = '';
+   if (!records.length) {
+     list.innerHTML = '<div class="empty-list">لا يوجد مستخدمون مسجلون حتى الآن</div>';
+     return;
+   }
+   records.forEach((record, index) => {
+     const row = document.createElement('div');
+     row.className = 'user-row';
+     const number = document.createElement('span');
+     number.className = 'user-number';
+     number.textContent = String(index + 1);
+     const name = document.createElement('span');
+     name.className = 'user-name';
+     name.textContent = record && record.username ? record.username : 'مستخدم';
+     row.append(number, name);
+     list.appendChild(row);
+   });
+ }
+ $('requestBtn').addEventListener('click', async () => {
+   const result = $('result');
+   result.innerHTML = '';
+   const username = $('username').value.trim();
+   if (!username) {
+     result.innerHTML = '<div class="error">اكتب اليوزر نيم أولاً</div>';
+     $('username').focus();
+     return;
+   }
+   if($('sitePassword').value !== currentPassword()){
+     result.innerHTML = '<div class="error">[ ACCESS DENIED ]</div><div>كلمة المرور غير صحيحة - حاول مرة أخرى</div>';
+     box.classList.remove('shake'); void box.offsetWidth; box.classList.add('shake');
+     $('sitePassword').select();
+     return;
+   }
+   $('requestBtn').disabled = true;
+   $('requestBtn').textContent = 'جارٍ تسجيل الدخول...';
+   let cloudError = '';
+   const userRecord = { username: username.slice(0, 40), createdAt: Date.now() };
+   try {
+     if (firebaseReady) {
+       try {
+         if (!firebase.auth().currentUser) await firebase.auth().signInAnonymously();
+         await firebase.database().ref('requests').push(userRecord);
+         firebase.database().ref('requests').off('value');
+         firebase.database().ref('requests').on('value', snapshot => {
+           const records = [];
+           snapshot.forEach(child => records.push(child.val()));
+           renderUserList(records);
+         }, error => {
+           console.error('Firebase list read failed:', error);
+           $('result').innerHTML = '<div class="error">تعذر تحديث القائمة المشتركة. تحقق من صلاحيات القراءة في Firebase.</div>';
+         });
+       } catch (error) {
+         console.error('Firebase login/save failed:', error);
+         cloudError = error && error.code ? error.code : (error && error.message ? error.message : 'خطأ غير معروف');
+         const localUsers = JSON.parse(localStorage.getItem('system_access_users') || '[]');
+         localUsers.push(userRecord);
+         localStorage.setItem('system_access_users', JSON.stringify(localUsers));
+       }
+     } else {
+       cloudError = 'تعذر تحميل مكتبات Firebase';
+       const localUsers = JSON.parse(localStorage.getItem('system_access_users') || '[]');
+       localUsers.push(userRecord);
+       localStorage.setItem('system_access_users', JSON.stringify(localUsers));
+     }
+     $('loginView').classList.add('hidden');
+     $('successView').classList.add('hidden');
+     $('rosterView').classList.remove('hidden');
+     renderUserList();
+     if (cloudError) {
+       result.innerHTML = '<div class="error">تم الدخول، لكن تعذرت المزامنة بين الأجهزة.</div><div>سبب الخطأ: ' + String(cloudError).replace(/[<>&"]/g, '') + '</div><div>القائمة المحفوظة حاليًا على هذا الجهاز فقط.</div>';
+     } else {
+       result.innerHTML = '<div class="success">تم الدخول وحفظ الطلب في القائمة المشتركة.</div>';
+     }
+   } finally {
+     $('requestBtn').disabled = false;
+     $('requestBtn').textContent = 'طلب عملات';
+   }
+ });
+ $('sitePassword').addEventListener('keydown', e => { if(e.key === 'Enter') $('requestBtn').click(); });
+ // Reveal the password only while the eye button is being held down.
+ const revealButton = $('holdReveal');
+ const showPassword = e => { if(e) e.preventDefault(); $('sitePassword').type = 'text'; };
+ const hidePassword = () => { $('sitePassword').type = 'password'; };
+ revealButton.addEventListener('pointerdown', e => { showPassword(e); try { revealButton.setPointerCapture(e.pointerId); } catch(_){} });
+ ['pointerup','pointercancel','lostpointercapture','pointerleave'].forEach(eventName => revealButton.addEventListener(eventName, hidePassword));
+ revealButton.addEventListener('contextmenu', e => e.preventDefault());
+
+ $('gear').addEventListener('click', () => {
+   $('adminOverlay').classList.add('show');
+   $('adminLogin').classList.remove('hidden');
+   $('adminPanel').classList.add('hidden');
+   $('adminPassword').value = '';
+   $('adminError').textContent = '';
+   setTimeout(()=>$('adminPassword').focus(),80);
+ });
+ $('adminEnter').addEventListener('click', () => {
+   if($('adminPassword').value === ADMIN_PASSWORD){
+     $('adminLogin').classList.add('hidden');
+     $('adminPanel').classList.remove('hidden');
+     $('adminError').textContent = '';
+     $('newPassword').value = '';
+   } else $('adminError').textContent = 'كلمة مرور المسؤول غير صحيحة';
+ });
+ $('adminPassword').addEventListener('keydown', e => {if(e.key === 'Enter') $('adminEnter').click();});
+ $('savePassword').addEventListener('click', async () => {
+   const value = $('newPassword').value.trim();
+   if(!value){$('saveMessage').textContent='اكتب كلمة المرور الجديدة أولاً';return;}
+   const saveButton = $('savePassword');
+   saveButton.disabled = true;
+   saveButton.textContent = 'جارٍ التحديث والمسح...';
+   try {
+     // Update the shared site password locally in this browser.
+     localStorage.setItem(STORAGE_KEY,value);
+
+     // Clear the shared Firebase registrations so the roster starts from zero.
+     if (firebaseReady) {
+       await firebase.auth().signInAnonymously();
+       await firebase.database().ref('requests').remove();
+     }
+     // Also clear registrations saved by the local-only fallback.
+     localStorage.removeItem('system_access_users');
+
+     $('saveMessage').textContent='تم تحديث كلمة المرور ومسح جميع اليوزر نيم المسجلة بنجاح ✓';
+     $('newPassword').value='';
+   } catch (error) {
+     $('saveMessage').textContent='تم تحديث كلمة المرور، لكن تعذر مسح القائمة من قاعدة البيانات. تحقق من صلاحيات Firebase.';
+   } finally {
+     saveButton.disabled = false;
+     saveButton.textContent = 'تحديث وحفظ';
+   }
+ });
+ $('closeModal').addEventListener('click', ()=>$('adminOverlay').classList.remove('show'));
+ $('adminOverlay').addEventListener('click', e => {if(e.target === $('adminOverlay')) $('adminOverlay').classList.remove('show');});
+
+ // Matrix-style falling binary code
+ const canvas = $('matrix'), ctx = canvas.getContext('2d');
+ let width,height,columns,drops;
+ function resize(){
+   width=canvas.width=window.innerWidth; height=canvas.height=window.innerHeight;
+   const font=14; columns=Math.ceil(width/font); drops=Array(columns).fill(1);
+ }
+ resize(); window.addEventListener('resize',resize);
+ function draw(){
+   ctx.fillStyle='rgba(0,0,0,0.09)';ctx.fillRect(0,0,width,height);
+   ctx.fillStyle='#00ff41';ctx.font='14px Courier New';
+   for(let i=0;i<columns;i++){
+     // Keep the falling code mostly near the screen edges.
+     const x=i*14;
+     if(x>width*.24 && x<width*.76) continue;
+     const digit=Math.random()>.5?'1':'0';
+     ctx.fillText(digit,x,drops[i]*14);
+     if(drops[i]*14>height && Math.random()>.975)drops[i]=0;
+     drops[i]++;
+   }
+   requestAnimationFrame(draw);
+ }
+ draw();
+})();
+</script>
+</body>
+</html>
